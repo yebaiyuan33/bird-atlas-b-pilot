@@ -1,0 +1,1 @@
+window.BIRD_ATLAS_BACKEND_ORIGIN = "";

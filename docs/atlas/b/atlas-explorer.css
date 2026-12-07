@@ -1,0 +1,180 @@
+/* Overview pages use a quiet editorial grid; colour, rather than decoration, is the focus. */
+.evPage{padding-top:8px}.evIntro{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:65px;padding:38px 0 32px;border-bottom:1px solid var(--rule)}.evLead h2{font-size:clamp(25px,2.4vw,34px);font-weight:500;letter-spacing:-.5px;line-height:1.3;margin:0 0 16px}.evLead>p{font-size:14px;line-height:1.95;color:var(--muted);margin:0;max-width:760px}.evIntro .avStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px}.evIntro .avStats dd{font-size:32px}.evHeroHabitat{float:right;width:160px!important;height:100px!important;margin:0 0 15px 25px}.evColour,.evHabitatSection,.evProvinceSection,.evProtection,.evFamilies{padding:30px 0 34px;border-bottom:1px solid var(--rule)}.evColourFeature{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:50px;align-items:center}.evColourAside{border-left:1px solid var(--rule);padding-left:36px}.evColourObservation{font-size:14px;line-height:1.9;color:var(--muted);margin:0 0 26px;max-width:490px}.evColourAside .exMetricPair strong{font-size:27px}.evHabitatSection .avHabitats{grid-template-columns:repeat(6,minmax(0,1fr));gap:25px}.evHabitatSection .avHabitatArt{height:100px}.evProvinceSection .avProvinces{grid-template-columns:repeat(12,minmax(0,1fr));gap:15px 10px}.evLevelCards{display:grid;grid-template-columns:1fr 1fr;gap:36px}.evLevelCard{display:flex;align-items:center;gap:23px;border:1px solid transparent;padding:20px;background:var(--control);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.evLevelCard:hover{border-color:var(--rule)}.evLevelCard:disabled{opacity:.4;cursor:default}.evLevelDial{width:90px;height:90px;border-radius:50%;background:conic-gradient(var(--ex-accent) var(--portion),var(--rule) 0);display:flex;align-items:center;justify-content:center;flex:none}.evLevelDial>strong{width:78px;height:78px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--control);font-size:29px;font-weight:400;font-variant-numeric:tabular-nums}.evLevelCopy{display:flex;flex-direction:column;gap:7px}.evLevelCopy>strong{font-size:18px;font-weight:500}.evLevelCopy>small{color:var(--muted);line-height:1.7;font-size:12px}.evLevelShare{font-size:11px;color:var(--muted);margin-top:5px}.evFamilyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 30px}.evPage>.exBrowseDirections{border-top:0}
+@media(max-width:1100px){.evIntro{gap:35px}.evColourFeature{grid-template-columns:1fr;gap:25px}.evColourAside{border-left:0;padding:22px 0 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:15px 35px}.evColourObservation{margin:0}.evColourAside .avColourSummary{grid-column:1/-1;margin-top:4px}.evHabitatSection .avHabitats{gap:12px}.evProvinceSection .avProvinces{grid-template-columns:repeat(8,minmax(0,1fr))}.evLevelCards{gap:20px}.evLevelCard{padding:16px;gap:16px}.evFamilyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.evIntro{grid-template-columns:1fr;gap:24px;padding:27px 0}.evIntro .avStats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.evIntro .avStats dd{font-size:26px}.evLead>p{font-size:13px}.evColour,.evHabitatSection,.evProvinceSection,.evProtection,.evFamilies{padding:25px 0}.evColourAside{grid-template-columns:1fr;gap:18px}.evColourObservation{font-size:13px}.evColourAside .avColourSummary{grid-column:auto}.evHabitatSection .avHabitats{grid-template-columns:repeat(3,minmax(0,1fr))}.evHabitatSection .avHabitatArt{height:75px}.evProvinceSection .avProvinces{grid-template-columns:repeat(4,minmax(0,1fr))}.evLevelCards{grid-template-columns:1fr;gap:12px}.evFamilyGrid{grid-template-columns:1fr}.evHeroHabitat{width:110px!important;height:75px!important;margin-left:10px}}
+:root{--ex-accent:#718b7b}
+[data-theme=light]{--ex-accent:#556e5e}
+[hidden]{display:none!important}
+body.exOverview main,body.exCustom main,body.exCompareGroups main{height:auto!important;min-height:100vh;max-height:none!important;overflow:visible}
+body.exOverview,body.exCustom,body.exCompareGroups{overflow-y:auto}
+body.exOverview #order,body.exOverview #family,body.exOverview .viewControls>:not(#openComparison),body.exOverview #matchTools{display:none!important}
+.exNav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;border-bottom:1px solid var(--rule);flex:none}
+.exNavTitle{display:flex;align-items:center;gap:22px;font-size:14px;font-weight:600}
+.exViewTabs{display:flex;gap:3px;padding:3px;border:1px solid var(--rule);border-radius:5px;background:var(--bg)}
+.exButton,.exPrimary,.exTextLink,.exDirectoryItem,.exPerspective,.exGroupName,.exBird{font:inherit;color:inherit;cursor:pointer}
+.exButton{border:0;background:transparent;padding:8px 17px;border-radius:3px;font-size:13px;color:var(--muted)}
+.exButton[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.exTextLink{border:0;padding:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:4px;font-size:inherit;font-weight:400;color:var(--muted)}
+.exPrimary{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:12px 20px;font-size:14px;line-height:1.4;border-radius:3px;align-self:start}
+.exPanel{max-width:1500px;margin:0 auto;width:100%;padding-bottom:42px;font-size:14px;line-height:1.75}
+.exPanel *, .exComparisonAnalysis *, .exCustomAtlas *{box-sizing:border-box}
+.exIntro{display:grid;grid-template-columns:1fr 1fr;gap:72px;padding:54px 0 42px;border-bottom:1px solid var(--rule)}
+.exKicker{font-size:10px!important;font-weight:600;letter-spacing:1.6px;line-height:1.5;color:var(--muted);margin:0 0 12px}
+.exLead h2{font-size:clamp(30px,3.2vw,50px);font-weight:600;letter-spacing:-1.4px;line-height:1.15;margin:0 0 20px}
+.exDescription{color:var(--muted);font-size:15px;line-height:1.85;max-width:620px;margin:0 0 25px}
+.exFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;align-self:center;gap:22px 32px}
+.exFacts>div{display:flex;flex-direction:column-reverse;border-top:1px solid var(--rule);padding-top:13px}
+.exFacts dt{font-size:12px;line-height:1.5;font-weight:400;color:var(--muted);margin:0}
+.exFacts dd{font-size:clamp(32px,3.2vw,52px);line-height:1.15;letter-spacing:-1.3px;font-weight:400;font-variant-numeric:tabular-nums;margin:0 0 5px}
+.exFeature{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:64px;padding:40px 0;border-bottom:1px solid var(--rule)}
+.exSectionHeading{margin-bottom:20px}
+.exSectionHeading h3{margin:0;font-size:18px;letter-spacing:-.3px;font-weight:600;line-height:1.4}
+.exSectionHeading p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+.exStack{height:70px;display:flex;width:100%;overflow:hidden;outline:1px solid #88888820;outline-offset:-1px}
+.exStack>span,.exMiniStack>span,.exLightStack>span{flex-basis:0;min-width:0}
+.exLegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 24px;margin-top:22px}
+.exLegendItem{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:9px;font-size:12px;line-height:1.4}
+.exLegendItem>i{height:12px;width:12px;box-shadow:inset 0 0 0 1px #88888830}
+.exLegendItem strong{font-weight:500;font-variant-numeric:tabular-nums}
+.exBrightness{margin-top:30px}
+.exMetricLabel{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}
+.exLightStack{height:10px;display:flex;width:100%;outline:1px solid #88888830;outline-offset:-1px}
+.exLightKeys{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.exInsight{border-left:1px solid var(--rule);padding-left:40px;align-self:stretch}
+.exObservation{font-size:21px;line-height:1.8;margin:0 0 32px;letter-spacing:-.35px}
+.exMetricPair{display:flex;gap:32px}
+.exMetricPair>div{display:flex;flex-direction:column;gap:6px}
+.exMetricPair strong{font-size:30px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.3}
+.exMetricPair span{font-size:11px;color:var(--muted)}
+.exEcologySummary{display:grid;grid-template-columns:1fr 1fr;gap:64px;padding:38px 0;border-bottom:1px solid var(--rule)}
+.exCountBars{display:flex;flex-direction:column;gap:15px}
+.exCountRow{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(50px,1fr) 85px;align-items:center;gap:14px;font-size:12px;line-height:1.5}
+.exCountRow .exTextLink{text-decoration:none;color:var(--ink)}
+.exCountRow .exTextLink:hover{text-decoration:underline}
+.exCountTrack{height:5px;background:var(--control);overflow:hidden}
+.exCountTrack>span{display:block;height:100%;max-width:100%}
+.exCountValue{font-size:11px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.exMore{margin-top:16px}
+.exMore summary,.exMethods summary{cursor:pointer;color:var(--muted);font-size:12px;padding:7px 0}
+.exMore[open] summary{margin-bottom:15px}
+.exProtection{max-width:720px;padding:32px 0}
+.exProtection .exStack{height:12px}
+.exDefinition{padding:28px 0;max-width:1000px;border-bottom:1px solid var(--rule)}
+.exDefinition p{font-size:14px;color:var(--muted);margin:0 0 20px;line-height:1.9}
+.exReferences{display:flex;flex-wrap:wrap;gap:16px;font-size:12px}
+.exReferences a{color:var(--ink);text-underline-offset:3px}
+.exDirectory,.exBrowseDirections{padding:32px 0;border-top:1px solid var(--rule)}
+.exDirectoryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+.exDirectoryItem{display:flex;flex-direction:column;align-items:stretch;gap:12px;background:transparent;border:0;border-top:1px solid var(--rule);padding:20px 0;text-align:left;transition:background .15s}
+.exDirectoryItem:hover{background:var(--control)}
+.exDirectoryTitle{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:8px;align-items:baseline;line-height:1.45}
+.exIndex{font-size:10px;color:var(--muted);letter-spacing:.8px;font-variant-numeric:tabular-nums}
+.exDirectoryTitle strong{font-size:15px;font-weight:600}
+.exSpeciesCount{font-size:11px;color:var(--muted);white-space:nowrap}
+.exMiniStack{display:flex;height:8px;outline:1px solid #88888820;outline-offset:-1px}
+.exDirectoryItem small{font-size:11px;color:var(--muted)}
+.exDirectoryItem p{font-size:12px;line-height:1.8;color:var(--muted);margin:0}
+.exPerspectiveLinks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.exPerspective{border:0;border-top:1px solid var(--rule);background:none;padding:17px 0;text-align:left;display:flex;flex-direction:column;gap:14px;font-size:12px}
+.exPerspective strong{font-size:16px;font-weight:500;line-height:1.4}
+.exPerspective:hover strong{text-decoration:underline;text-underline-offset:4px}
+.exMethods{border-top:1px solid var(--rule);padding-top:14px;margin-top:20px}
+.exMethods p{max-width:960px;color:var(--muted);font-size:12px;line-height:1.9;margin:12px 0}
+.exCustomAtlas{padding:15px 0 40px;min-width:0;max-width:100%;font-size:13px;line-height:1.5}
+.exCustomIntro{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:12px}
+.exGroupRail{display:flex;gap:30px;overflow-x:auto;padding:0 0 22px;scrollbar-color:var(--muted) var(--control);scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.exFlockGroup{flex:none;width:340px;scroll-snap-align:start}
+.exFlockGroup>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--rule);padding:8px 0 14px;line-height:1.5;margin-bottom:18px}
+.exFlockGroup>header>span{font-size:11px;color:var(--muted);white-space:nowrap}
+.exGroupName{border:0;background:none;text-align:left;padding:0;font-size:19px;font-weight:600;line-height:1.5}
+.exGroupName:hover{text-decoration:underline;text-underline-offset:4px}
+.exFlock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:18px 12px}
+.exBird{min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0}
+.exBird svg{width:100%;height:60px;max-width:70px;object-fit:contain}
+.exBird>span{font-size:9px;line-height:1.5;max-width:100%;text-align:center;overflow-wrap:anywhere;color:var(--muted)}
+.exBird:hover>span{color:var(--ink);text-decoration:underline}
+.exBird:disabled{opacity:.13;cursor:default}
+.exScopedFlock .exFlockGroup{width:100%}
+.exScopedFlock .exFlock{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:24px}
+.exSwatches{display:flex;width:100%;height:36px;margin:12px 0}
+.exSwatches>span{flex:1}
+body.exCompareGroups .catalog{display:block!important;min-height:0;overflow:visible!important;flex:none}
+body.exCompareGroups .plot{height:460px;flex:none;min-height:200px}
+body.exCompareGroups .gridViewport{height:100%;max-height:100%;overflow:auto}
+body.exCompareGroups .orderBand{height:auto!important;max-height:none!important;overflow:visible!important}
+body.exCompareGroups #grid.comparisonGrid{height:auto!important;max-height:none;min-height:0}
+.exComparisonAnalysis{padding:38px 0 50px;margin-top:20px;border-top:1px solid var(--rule);max-width:1500px;width:100%;margin-left:auto;margin-right:auto;font-size:13px;line-height:1.65}
+.exComparisonAnalysis>.exSectionHeading h3{font-size:28px;font-weight:500}
+.exCompareProfiles{display:grid;grid-template-columns:repeat(var(--ex-count),minmax(0,1fr));gap:32px;margin:30px 0 45px}
+.exCompareProfiles>section{min-width:0}
+.exCompareProfiles h3{font-size:20px;line-height:1.5;margin:0 0 22px}
+.exCompareProfiles .exFacts{gap:16px;margin-bottom:25px}
+.exCompareProfiles .exFacts dd{font-size:32px}
+.exCompareProfiles .exFacts dt{font-size:11px}
+.exCompareProfiles .exStack{height:32px}
+.exCompareProfiles .exLegend{grid-template-columns:1fr;gap:8px;margin-top:15px}
+.exProfileText{font-size:12px;line-height:1.9;color:var(--muted);margin:20px 0 0}
+.exComparisonSection{padding:28px 0 12px;border-top:1px solid var(--rule)}
+.exTableScroll{overflow-x:auto}
+.exMatrix{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:12px}
+.exMatrix th,.exMatrix td{border-bottom:1px solid var(--rule);padding:12px 18px 12px 0;vertical-align:middle;font-weight:400}
+.exMatrix thead th{font-size:13px;font-weight:600}
+.exMatrix th:first-child{width:26%;color:var(--muted)}
+.exMatrix td>span{font-variant-numeric:tabular-nums}
+.exTableBar{height:4px;margin-top:7px;background:var(--control);overflow:hidden}
+.exTableBar>span{display:block;height:100%}
+@media(min-width:1700px){.exPanel,.exComparisonAnalysis{max-width:1650px}.exIntro{padding-top:66px}.exFeature{gap:100px}.exDirectoryGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.exIntro{gap:36px;padding-top:36px}.exFeature{gap:32px}.exInsight{padding-left:26px}.exObservation{font-size:18px}.exEcologySummary{gap:28px}.exDirectoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.exPerspectiveLinks{grid-template-columns:repeat(3,minmax(0,1fr))}.exCompareProfiles{gap:24px;grid-template-columns:repeat(var(--ex-count),minmax(240px,1fr));overflow-x:auto;padding-bottom:15px}.exMatrix{min-width:660px}.exFacts dd{font-size:36px}}
+@media(max-width:650px){.exNav{align-items:flex-start;gap:15px;flex-wrap:wrap;padding:14px 0}.exNavTitle{font-size:12px;gap:12px}.exButton{padding:8px 14px}.exIntro{grid-template-columns:1fr;gap:28px;padding:30px 0}.exLead h2{font-size:34px;letter-spacing:-.8px}.exDescription{font-size:14px}.exFacts{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.exFacts dd{font-size:29px;letter-spacing:-.7px}.exFacts dt{font-size:10px}.exFeature{grid-template-columns:1fr;gap:30px;padding:28px 0}.exInsight{border-left:0;border-top:1px solid var(--rule);padding:24px 0 0}.exObservation{font-size:18px;margin-bottom:20px}.exEcologySummary{grid-template-columns:1fr;gap:32px}.exLegend{gap:10px 15px}.exDirectoryGrid{grid-template-columns:1fr}.exPerspectiveLinks{grid-template-columns:repeat(2,minmax(0,1fr))}.exCountRow{grid-template-columns:minmax(110px,1fr) minmax(35px,.7fr) 76px;gap:10px}.exStack{height:54px}.exCompareProfiles .exFacts{grid-template-columns:repeat(2,minmax(0,1fr))}.exFlockGroup{width:min(320px,84vw)}body.exCompareGroups .plot{height:360px}.exMatrix th:first-child{width:30%}}
+@media(prefers-reduced-motion:reduce){.exDirectoryItem{transition:none}}
+
+
+.exRailControls{display:flex;align-items:center;gap:10px;margin:0 0 20px;color:var(--muted);font-size:12px}.exRailControls select{max-width:min(300px,55vw);padding:7px 8px;background:var(--control);color:var(--ink);border:1px solid var(--rule);border-radius:3px}.exRailArrow{font-size:22px;line-height:1;padding:3px 8px}.exRailControls>span{margin-left:auto;font-size:11px}.exGroupRail .exFlockGroup{width:auto;min-width:160px}.exGroupRail .exFlock{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:64px;grid-template-rows:repeat(var(--ex-rows),76px);gap:12px}.exGroupRail .exFlockGroup>header{justify-content:flex-start;gap:20px}.exGroupRail .exGroupName{max-width:320px}@media(max-width:650px){.exRailControls>span{display:none}.exGroupRail .exFlock{grid-auto-columns:60px;grid-template-rows:repeat(var(--ex-rows),76px)}}
+
+.exGroupRail .exFlockGroup>header{position:sticky;left:0;width:min(100%,calc(100vw - 100px));min-height:62px;background:var(--bg);z-index:1}.exGroupRail .exBird>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* The atlas remains the opening view; one quiet seam marks the analysis layer. */
+.exScrollCue{position:fixed;bottom:9px;left:50%;transform:translateX(-50%);z-index:12;display:flex;align-items:center;flex-direction:column;gap:5px;min-width:130px;padding:7px 16px 5px;color:var(--muted);cursor:pointer;outline-offset:2px;border-radius:4px;background:var(--bg)}
+.exScrollLine{display:block;width:36px;height:3px;background:currentColor;border-radius:2px;opacity:.55;transition:width .18s,opacity .18s}
+.exScrollLabel{font-size:10px;line-height:1.3;white-space:nowrap;opacity:.75}
+.exScrollCue:hover .exScrollLine,.exScrollCue:focus-visible .exScrollLine{width:54px;opacity:1}
+body:has(dialog[open]) .exScrollCue{visibility:hidden}
+.exPanel{padding-bottom:70px}
+.exScopeBack{padding-top:20px}
+.exCustomIntro{gap:24px;align-items:baseline}
+body:not(.exOverview):not(.exCompareGroups) main{padding-bottom:50px}
+@media(prefers-reduced-motion:reduce){.exScrollLine{transition:none}}
+
+/* Shared top rail, matching the family browser. */
+body.exCustom main{height:100dvh!important;min-height:540px;display:flex;flex-direction:column;overflow:hidden}
+body.exCustom .exCustomAtlas{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 0 6px}
+.exRailControls{flex:none;margin:0 0 12px;padding:8px 0;border-bottom:1px solid var(--rule);gap:12px}
+.exRailControls select{height:31px;max-width:200px;width:150px;padding:0 7px;font-size:12px}
+.exRailControls input[type=range]{flex:1;min-width:40px;margin:0;accent-color:var(--ex-accent);height:20px;cursor:pointer}
+.exRailControls .exRailArrow{flex:none;height:29px;width:30px;border:1px solid var(--rule);border-radius:2px;padding:0}
+.exRailArrow:disabled{opacity:.3;cursor:default}
+.exRailControls .exRailPosition{display:block;min-width:70px;text-align:right;margin:0;font-size:11px;font-variant-numeric:tabular-nums}
+.exGroupRail{flex:1;min-height:0;padding-bottom:0;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:none}
+.exGroupRail::-webkit-scrollbar{display:none}
+.exGroupRail .exFlockGroup>header{min-height:54px;margin-bottom:18px}
+.exScopedFlock{overflow-y:auto;min-height:0;flex:1;padding-bottom:10px}
+.exCustomIntro{flex:none;margin:12px 0}
+.exScrollCue{bottom:0;padding:9px 15px 5px;min-width:0;gap:0;background:transparent}
+.exScrollLine{width:22px;height:2px;opacity:.45}
+.exScrollLabel{position:absolute;bottom:22px;padding:3px 7px;background:var(--bg);border-radius:2px;opacity:0;pointer-events:none;transition:opacity .2s}
+.exScrollCue:hover .exScrollLine,.exScrollCue:focus-visible .exScrollLine{width:28px}
+.exScrollCue:hover .exScrollLabel,.exScrollCue:focus-visible .exScrollLabel{opacity:1}
+body:not(.exOverview):not(.exCompareGroups) main{padding-bottom:18px}
+body.exMoving .exScrollCue{opacity:.4}
+body.exMoving .plot,body.exMoving #analysisPanel,body.exMoving #ecologyAtlas{pointer-events:none}
+@media(max-width:650px){.exRailControls{gap:7px}.exRailControls select{width:118px;max-width:36vw;font-size:11px}.exRailControls .exRailPosition{min-width:48px;font-size:10px}.exRailControls .exRailArrow{width:26px}}
+@media(prefers-reduced-motion:reduce){.exScrollLabel{transition:none}}
+
+.exGroupRail .exBird{gap:4px}
+.exGroupRail .exBird svg{height:48px;flex:none}
+.exGroupRail .exBird>span{height:24px;line-height:12px;flex:none}
+
+.exGroupRail .exFlock{row-gap:var(--ex-row-gap,12px)}
+
+.exBird .birdPhoto{width:100%;height:60px;max-width:70px;object-fit:contain;pointer-events:none}
+.exGroupRail .exBird .birdPhoto{height:48px;flex:none}

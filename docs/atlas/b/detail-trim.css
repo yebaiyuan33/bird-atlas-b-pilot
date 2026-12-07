@@ -1,0 +1,29 @@
+#specimen .sp-redesigned .sp-views {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#specimen .sp-redesigned .sp-glyphs {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+#specimen .sp-redesigned .sp-chart-pie {
+  width: 100%;
+  max-width: 190px;
+}
+
+.avPaletteReadout .avCurrentBird {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.avRingOpensBird g[data-bird-id] {
+  cursor: pointer;
+}
+
+.avPaletteRing:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

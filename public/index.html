@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>实验登记 · 鸟色图谱</title>
+  <link rel="stylesheet" href="/study/study.css">
+  <script defer src="/study/study.js"></script>
+</head>
+<body class="study-entry">
+  <main class="study-entry-main">
+    <header class="study-intro">
+      <p class="study-project">鸟色图谱</p>
+      <h1>自主信息探索任务</h1>
+      <p class="study-lead">请设想你在日常休闲时偶然遇到了一份介绍中国国家重点保护鸟类的图鉴。你可以按自己的兴趣选择查看哪些内容，以及何时结束浏览。</p>
+    </header>
+    <section class="study-notice" aria-labelledby="study-notice-title">
+      <h2 id="study-notice-title">开始之前</h2>
+      <p>本任务无指定鸟种，也无记忆要求。图鉴准备好后开始计时，最多 15 分钟。你可以随时选择“结束浏览”提交记录。</p>
+      <p>本研究将记录你的浏览操作、输入的站内搜索词和停留时间。姓名和学号用于研究人员核对参与记录。</p>
+    </section>
+    <form id="studyRegistration" class="study-registration" method="post" action="/" autocomplete="off">
+      <div class="study-fields">
+        <label for="studyName">姓名<input id="studyName" name="name" type="text" required maxlength="80" autocomplete="off"></label>
+        <label for="studyNumber">学号<input id="studyNumber" name="student_number" type="text" required maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      </div>
+      <button class="study-primary" id="studyBegin" type="submit">开始浏览</button>
+    </form>
+    <div id="studyResume" hidden><p>此浏览器中有一份尚未提交完毕的实验记录。</p><a class="study-primary" href="/atlas/b/">继续本次实验</a></div>
+    <p id="studyRegisterStatus" class="study-message" role="status"></p>
+    <noscript>请在浏览器中启用 JavaScript 后重新载入，以便登记和保存浏览记录。</noscript>
+  </main>
+</body>
+</html>
