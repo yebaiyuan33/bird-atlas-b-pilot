@@ -17,10 +17,11 @@ python -B server.py
 从本仓库打开 Codespace，在其终端运行：
 
 ```sh
-python3 -B server.py --host 0.0.0.0 --port 8765
+export ATLAS_PUBLIC_ORIGIN="https://${CODESPACE_NAME}-8765.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
+python3 -B server.py --host 0.0.0.0 --port 8765 --public-origin "$ATLAS_PUBLIC_ORIGIN"
 ```
 
-在 **Ports** 面板转发端口 8765。需要让参与者从外部进入时，将该端口设为 **Public**，打开面板显示的 HTTPS 地址并检查登记页。保持 Codespace 和 Python 进程运行。Codespace 停止后，参与者需要等待服务恢复；删除 Codespace 前应将研究数据备份到研究者的私有存储。
+在 **Ports** 面板转发端口 8765。需要让参与者从外部进入时，将该端口设为 **Public**。确认面板显示的 HTTPS 地址与 `ATLAS_PUBLIC_ORIGIN` 完全一致，打开该地址并检查登记页。使用其他托管平台时，将 `--public-origin` 设为该平台实际提供的 HTTPS 源地址。保持 Codespace 和 Python 进程运行。Codespace 停止后，参与者需要等待服务恢复；删除 Codespace 前应将研究数据备份到研究者的私有存储。
 
 ## 配置固定的 Pages 入口
 
