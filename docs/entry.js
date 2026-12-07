@@ -1,7 +1,6 @@
 (() => {
   "use strict";
   const status = document.getElementById("availability");
-  const enter = document.getElementById("enter");
   const retry = document.getElementById("retry");
   let backend;
   try {
@@ -10,13 +9,10 @@
       backend = url.origin;
     }
   } catch (_) {}
-  if (!backend) {
-    status.textContent = "实验登记暂未开放。";
-    return;
-  }
+  if (!backend) return;
 
-  async function check(go) {
-    enter.disabled = retry.disabled = true;
+  async function check() {
+    retry.disabled = true;
     status.textContent = "正在连接实验服务…";
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
@@ -28,20 +24,15 @@
       if (!response.ok) throw new Error();
       const health = await response.json();
       if (health.service !== "bird-atlas-b-pilot" || health.ready !== true) throw new Error();
-      status.textContent = "实验服务已开放。进入登记后，按页面提示开始浏览。";
-      enter.hidden = false;
-      retry.hidden = true;
-      if (go) window.location.assign(backend + "/");
+      window.location.replace(backend + "/");
     } catch (_) {
-      status.textContent = "暂时无法连接记录服务。你可以稍后重试，或先打开图鉴预览。";
-      enter.hidden = true;
+      status.textContent = "暂时无法连接实验服务。当前仅供预览，不记录实验数据。";
       retry.hidden = false;
     } finally {
       clearTimeout(timeout);
-      enter.disabled = retry.disabled = false;
+      retry.disabled = false;
     }
   }
-  enter.onclick = () => check(true);
-  retry.onclick = () => check(false);
-  check(false);
+  retry.onclick = check;
+  check();
 })();

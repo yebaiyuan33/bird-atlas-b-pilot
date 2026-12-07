@@ -45,10 +45,9 @@
       event.preventDefault();
       if (button.disabled) return;
       const nameInput = form.elements.name;
-      const numberInput = form.elements.student_number;
-      if (!nameInput.value.trim() || !numberInput.value.trim()) {
-        message.textContent = '请填写姓名和学号。';
-        (!nameInput.value.trim() ? nameInput : numberInput).focus();
+      if (!nameInput.value.trim()) {
+        message.textContent = '请填写姓名。';
+        nameInput.focus();
         return;
       }
       button.disabled = true;
@@ -57,7 +56,7 @@
         const checkKey = ACTIVE + '.check';
         localStorage.setItem(checkKey, '1'); localStorage.removeItem(checkKey);
         if (!read(localStorage, ACTIVE)) {
-          const fields = {name:nameInput.value.trim(), student_number:numberInput.value.trim(), condition:'B'};
+          const fields = {name:nameInput.value.trim(), condition:'B'};
           let registrationId = sessionStorage.getItem(REGISTRATION) || uid();
           sessionStorage.setItem(REGISTRATION, registrationId);
           let result;

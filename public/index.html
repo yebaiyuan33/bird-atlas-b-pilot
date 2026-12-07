@@ -9,21 +9,17 @@
   <script defer src="/study/study.js"></script>
 </head>
 <body class="study-entry">
-  <main class="study-entry-main">
-    <header class="study-intro">
-      <p class="study-project">鸟色图谱</p>
-      <h1>自主信息探索任务</h1>
-      <p class="study-lead">请设想你在日常休闲时偶然遇到了一份介绍中国国家重点保护鸟类的图鉴。你可以按自己的兴趣选择查看哪些内容，以及何时结束浏览。</p>
-    </header>
-    <section class="study-notice" aria-labelledby="study-notice-title">
-      <h2 id="study-notice-title">开始之前</h2>
-      <p>本任务无指定鸟种，也无记忆要求。图鉴准备好后开始计时，最多 15 分钟。你可以随时选择“结束浏览”提交记录。</p>
-      <p>本研究将记录你的浏览操作、输入的站内搜索词和停留时间。姓名和学号用于研究人员核对参与记录。</p>
-    </section>
+  <main class="study-entry-main" aria-label="实验登记">
+    <div class="study-instructions">
+      <p>您将使用一个展示中国国家重点保护鸟类信息的网站。</p>
+      <p>请想象您在日常休闲时间偶然访问了这个网站，此时没有特定的信息查找目标。请根据自己的兴趣和习惯，自由浏览网站中的内容，并自行决定是否进一步了解其中的鸟类信息。</p>
+      <p>您可以自由使用网站提供的功能，无须按照指定的顺序操作，也没有必须查看的鸟类或需要完成的信息查找任务。</p>
+      <p>当您认为已经浏览足够，或者不想继续浏览时，可以点击“结束浏览”按钮。此次浏览的最长时间为10分钟。</p>
+      <p>本次实验没有正确或错误的操作方式，请按照您平时的浏览习惯进行。</p>
+    </div>
     <form id="studyRegistration" class="study-registration" method="post" action="/" autocomplete="off">
       <div class="study-fields">
         <label for="studyName">姓名<input id="studyName" name="name" type="text" required maxlength="80" autocomplete="off"></label>
-        <label for="studyNumber">学号<input id="studyNumber" name="student_number" type="text" required maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       </div>
       <button class="study-primary" id="studyBegin" type="submit">开始浏览</button>
     </form>

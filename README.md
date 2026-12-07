@@ -1,6 +1,6 @@
 # 鸟类图鉴 · B 组预测试
 
-照片版图鉴包含 394 个鸟种。根目录的 Python 服务负责登记、15 分钟自主浏览计时、操作记录与提交。GitHub Pages 提供固定的访问入口与静态预览。
+照片版图鉴包含 394 个鸟种。根目录的 Python 服务负责登记、10 分钟自主浏览计时、操作记录与提交。GitHub Pages 提供固定的访问入口与静态预览。
 
 ## 在本机开展预测试
 
@@ -11,6 +11,8 @@ python -B server.py
 ```
 
 同一台计算机打开 [本地登记页](http://127.0.0.1:8765/)，登记后进入图鉴。若仅在本机预览，可另外运行 `python -m http.server 8000 --bind 127.0.0.1 --directory docs`，打开[本机预览入口](http://127.0.0.1:8000/)。静态预览不涉及登记、计时和实验记录。
+
+更新时请用原数据目录重新启动服务。新登记的场次默认上限为 10 分钟，已登记的场次沿用登记时保存的上限。
 
 ## 在 GitHub Codespaces 启动
 
@@ -26,15 +28,15 @@ python3 -B server.py --host 0.0.0.0 --port 8765 --public-origin "$ATLAS_PUBLIC_O
 ## 配置固定的 Pages 入口
 
 1. 在仓库 **Settings → Pages** 选择从分支发布，目录选择 `/docs`。
-2. 默认入口显示“实验登记暂未开放”，同时提供图鉴预览。
+2. 默认入口显示正式登记页的五段指导语和禁用的登记字段，并提示“当前仅供预览，不记录实验数据”。“预览图鉴”直接打开图鉴。
 3. 实验后端启动后，在 `docs/pilot-config.js` 的字符串中填写其完整 HTTPS 源地址，仅包含协议、域名和可选端口。提交修改，等待 Pages 部署。
-4. 从 Pages 打开入口。页面读取后端 `GET /api/health`，只有服务返回 JSON `{"service":"bird-atlas-b-pilot","ready":true}` 才显示“进入实验登记”。点击登记时会再次检查连接，并在后端网站登记、记录和提交。健康检查不携带参与者信息；后端需允许 Pages 对此只读端点进行跨域读取。
+4. 从 Pages 打开入口。页面读取后端 `GET /api/health`，服务返回 JSON `{"service":"bird-atlas-b-pilot","ready":true}` 后自动前往真实后台登记页，参与者只填写一次。连接失败可重试或预览图鉴。健康检查不携带参与者信息，后端需允许 Pages 对此只读端点进行跨域读取。
 
 更换后端地址时重新填写配置即可，发给参与者的 Pages 链接可以沿用。撤下实验时将地址改为空字符串。
 
 ## 数据与导出
 
-默认数据库位于运行服务账户的主目录 `BirdAtlasStudyData` 文件夹。`research.sqlite3` 存储匿名编号、场次及事件；`identities.sqlite3` 单独保存姓名、学号与编号对照。可通过 `ATLAS_STUDY_DATA_DIR` 或启动参数 `--data-dir` 指向其他私有目录。
+默认数据库位于运行服务账户的主目录 `BirdAtlasStudyData` 文件夹。`research.sqlite3` 存储匿名编号、场次及事件。`identities.sqlite3` 单独保存姓名与参与者编号对照。新登记仅填写姓名，旧登记的学号保留在原有身份记录中。可通过 `ATLAS_STUDY_DATA_DIR` 或启动参数 `--data-dir` 指向其他私有目录。
 
 ```sh
 python -B export_study.py

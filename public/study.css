@@ -9,15 +9,12 @@ body:not(.study-entry):not(.study-live):not(:has(#studyGate))::before {
 .study-entry { margin: 0; background: #faf9f4; color: #29302a; min-height: 100vh; }
 .study-entry *, #studyGate *, .study-controls * { box-sizing: border-box; }
 .study-entry-main { box-sizing: border-box; width: min(100% - 40px, 630px); margin: 0 auto; padding: clamp(38px, 9vh, 98px) 0 40px; }
-.study-intro { border-top: 3px solid #415144; }
-.study-project { margin: 16px 0 clamp(24px, 4vh, 40px); font-size: 15px; letter-spacing: .17em; font-weight: 650; color: #475848; }
-.study-intro h1 { margin: 0; font: 600 clamp(34px, 5.5vw, 55px)/1.2 "Songti SC", "STSong", "SimSun", serif; letter-spacing: .035em; }
-.study-lead { margin: 19px 0 27px; max-width: 36em; color: #424e44; font-size: 16px; line-height: 1.9; }
-.study-notice { border-block: 1px solid #c3c8b9; padding: 18px 0; }
-.study-notice h2 { margin: 0 0 9px; font-size: 15px; }
-.study-notice p, #studyResume p { margin: 5px 0; color: #4d564d; font-size: 14px; line-height: 1.85; }
+.study-instructions { border-top: 3px solid #415144; border-bottom: 1px solid #c3c8b9; padding: 22px 0; }
+.study-instructions p { margin: 0; color: #344038; font-size: 16px; line-height: 1.9; }
+.study-instructions p + p { margin-top: 15px; }
+#studyResume p { margin: 5px 0; color: #4d564d; font-size: 14px; line-height: 1.85; }
 .study-registration { margin-top: 28px; }
-.study-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.study-fields { max-width: 355px; }
 .study-fields label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
 .study-fields input { min-width: 0; border: 1px solid #a0a798; border-radius: 4px; padding: 10px 12px; background: #fffefb; color: #283029; font: inherit; font-weight: 400; }
 .study-primary, .study-quiet { display: inline-flex; justify-content: center; align-items: center; border: 1px solid #384e3d; border-radius: 4px; padding: 10px 18px; font: 600 14px/1.4 "Microsoft YaHei UI", "PingFang SC", sans-serif; cursor: pointer; text-decoration: none; }
@@ -44,8 +41,7 @@ body:has(#studyGate[open]) #studyDock { visibility: hidden; }
 #studyGate .study-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 #studyGate .study-actions:empty { display: none; }
 @media (max-width: 475px) {
-  .study-fields { grid-template-columns: 1fr; gap: 14px; }
   .study-entry-main { padding-top: 34px; }
-  .study-lead { font-size: 15px; }
+  .study-instructions p { font-size: 15px; }
   #studyGate { padding: 23px; }
 }

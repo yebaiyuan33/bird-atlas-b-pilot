@@ -21,6 +21,7 @@ from urllib.parse import unquote, urlsplit
 
 HERE = Path(__file__).resolve().parent
 PUBLIC = HERE / "public"
+DEFAULT_LIMIT_MS = 600000
 ATLAS = HERE / "docs" / "atlas" / "b"
 MAX_BATCH = 5000
 MAX_BODY = 8 * 1024 * 1024
@@ -181,7 +182,6 @@ class Study:
 
     def register(self, body):
         name = field(body.get("name"), "name", 120)
-        number = field(body.get("student_number"), "student_number", 80)
         if body.get("condition") != "B":
             raise RequestError(400, "invalid_condition")
         request_id = body.get("registration_id")
@@ -197,8 +197,12 @@ class Study:
                     FROM identity_db.registrations r JOIN identity_db.identities i USING(participant_id)
                     JOIN sessions s USING(participant_id) WHERE r.request_hash=?""", (request_hash,)).fetchone()
                 if prior:
-                    if (prior["name"], prior["student_number"]) != (name, number):
+                    if prior["name"] != name:
                         raise RequestError(409, "registration_conflict")
+                    # Preserve identity checks for retries from the earlier two-field form.
+                    if prior["student_number"] and body.get("student_number") not in (None, ""):
+                        if field(body["student_number"], "student_number", 80) != prior["student_number"]:
+                            raise RequestError(409, "registration_conflict")
                     sid, pid = prior["session_id"], prior["participant_id"]
                 key = conn.execute("SELECT value FROM identity_db.service_keys WHERE name='registration'").fetchone()[0]
                 secret = hmac.digest(key, (request_id + ":" + sid).encode("ascii"), "sha256")
@@ -208,7 +212,7 @@ class Study:
                             "condition":"B", "limit_ms":prior["limit_ms"]}
                 conn.execute("INSERT INTO identity_db.registrations VALUES(?,?)", (request_hash, pid))
             now = clock_ms()
-            conn.execute("INSERT INTO identity_db.identities VALUES(?,?,?,?)", (pid, name, number, now))
+            conn.execute("INSERT INTO identity_db.identities VALUES(?,?,'',?)", (pid, name, now))
             conn.execute("""INSERT INTO sessions (session_id,participant_id,condition,token_hash,
                 registered_at_ms,limit_ms,status) VALUES(?,?,?,?,?,?,'registered')""",
                 (sid, pid, "B", token_hash(token), now, self.limit))
@@ -406,7 +410,7 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--data-dir", type=Path, default=default_data_dir())
-    parser.add_argument("--limit-ms", type=int, default=900000)
+    parser.add_argument("--limit-ms", type=int, default=DEFAULT_LIMIT_MS)
     parser.add_argument("--public-origin", default=os.environ.get("ATLAS_PUBLIC_ORIGIN", ""),
                         help="Exact public HTTPS origin supplied by the hosting service")
     args = parser.parse_args()

@@ -5,26 +5,28 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <title>鸟类图鉴 · 浏览实验</title>
+  <title>实验登记 · 鸟色图谱</title>
   <link rel="stylesheet" href="entry.css">
   <script defer src="pilot-config.js"></script>
   <script defer src="entry.js"></script>
 </head>
-<body>
-  <main>
-    <h1>国家重点保护鸟类</h1>
-    <section aria-labelledby="study-title">
-      <h2 id="study-title">参加浏览实验</h2>
-      <p id="availability" role="status" aria-live="polite">请等待实验服务连接。</p>
-      <button type="button" id="enter" hidden>进入实验登记</button>
-      <button type="button" id="retry" class="secondary" hidden>重新检查连接</button>
-      <noscript><p>启用 JavaScript 后可检查实验服务是否开放。</p></noscript>
-    </section>
-    <section class="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">图鉴预览</h2>
-      <p><strong>预览不记录实验数据。</strong>可直接查看鸟类照片、配色和物种资料。</p>
-      <a href="./atlas/b/">打开图鉴预览 <span aria-hidden="true">↗</span></a>
-    </section>
+<body class="study-entry">
+  <main class="study-entry-main" aria-label="实验登记预览">
+    <div class="study-instructions">
+      <p>您将使用一个展示中国国家重点保护鸟类信息的网站。</p>
+      <p>请想象您在日常休闲时间偶然访问了这个网站，此时没有特定的信息查找目标。请根据自己的兴趣和习惯，自由浏览网站中的内容，并自行决定是否进一步了解其中的鸟类信息。</p>
+      <p>您可以自由使用网站提供的功能，无须按照指定的顺序操作，也没有必须查看的鸟类或需要完成的信息查找任务。</p>
+      <p>当您认为已经浏览足够，或者不想继续浏览时，可以点击“结束浏览”按钮。此次浏览的最长时间为10分钟。</p>
+      <p>本次实验没有正确或错误的操作方式，请按照您平时的浏览习惯进行。</p>
+    </div>
+    <fieldset class="study-registration" disabled aria-label="登记预览">
+      <div class="study-fields">
+        <label for="studyName">姓名<input id="studyName" name="name" type="text" required maxlength="80" autocomplete="off"></label>
+      </div>
+      <button class="study-primary" id="studyBegin" type="button">开始浏览</button>
+    </fieldset>
+    <p class="preview-note"><span id="availability" role="status" aria-live="polite">当前仅供预览，不记录实验数据。</span>
+      <a href="./atlas/b/">预览图鉴</a> <button type="button" id="retry" hidden>重试连接</button></p>
   </main>
 </body>
 </html>
