@@ -443,7 +443,7 @@
     ["#explorerNav","view_switch"], [".masthead","header"], [".catalog","catalog"]
   ];
   const nativeControls = "button,a[href],input,select,textarea,summary";
-  const customControls = "[role=button],[role=link],[role=option],[role=tab],[role=checkbox],[role=radio]";
+  const customControls = "[role=button],[role=link],[role=option],[role=tab],[role=checkbox],[role=radio],.avRingOpensBird[role=slider]";
   const chartTargets = "svg [data-color-index],svg [data-bird-id],[data-group-key],[data-province],.coScatterFamily";
   const semanticTarget = nativeControls + "," + customControls + "," + chartTargets;
   const compact = value => typeof value === "string" ? value.replace(/\s+/g," ").trim().slice(0,100) : "";
@@ -481,7 +481,8 @@
     const section=target.closest("section,figure");
     const sectionHeading=section?.querySelector(":scope > h2,:scope > h3,:scope > figcaption");
     if (sectionHeading) fields.target_section=compact(sectionHeading.textContent);
-    const item=target.closest("[data-bird-id],.tile[data-id],.exBird[data-id],.coSharedBird[data-id]");
+    const item=target.closest("[data-bird-id],.tile[data-id],.exBird[data-id],.coSharedBird[data-id]") ||
+      (input==="keyboard" && target.matches(".avRingOpensBird") ? target.querySelector(".avSelected[data-bird-id]") : null);
     const species=birdFields(item?.dataset.birdId || item?.dataset.id);
     if (species) Object.assign(fields,species);
     const side=target.closest("[data-side]")?.dataset.side;
