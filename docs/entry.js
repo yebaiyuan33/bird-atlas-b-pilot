@@ -10,6 +10,10 @@
     }
   } catch (_) {}
   if (!backend) return;
+  const entry = status.parentElement.querySelector("a");
+  entry.href = backend + "/";
+  entry.textContent = "打开正式实验入口";
+  document.querySelector("main").setAttribute("aria-label","实验登记");
 
   async function check() {
     retry.disabled = true;
@@ -26,7 +30,7 @@
       if (health.service !== "bird-atlas-b-pilot" || health.ready !== true) throw new Error();
       window.location.replace(backend + "/");
     } catch (_) {
-      status.textContent = "暂时无法连接实验服务。当前仅供预览，不记录实验数据。";
+      status.textContent = "暂时无法连接实验服务。您可直接打开正式入口或重试连接。";
       retry.hidden = false;
     } finally {
       clearTimeout(timeout);

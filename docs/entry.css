@@ -13,6 +13,7 @@ body:not(.study-entry):not(.study-live):not(:has(#studyGate))::before {
 .study-instructions p { margin: 0; color: #344038; font-size: 16px; line-height: 1.9; }
 .study-instructions p + p { margin-top: 15px; }
 #studyResume p { margin: 5px 0; color: #4d564d; font-size: 14px; line-height: 1.85; }
+.study-tab-reminder { margin: 16px 0 0; color: #4d564d; font-size: 15px; line-height: 1.75; }
 .study-registration { margin-top: 28px; }
 .study-fields { max-width: 355px; }
 .study-fields label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
