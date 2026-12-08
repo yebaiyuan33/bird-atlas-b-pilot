@@ -24,6 +24,10 @@ ACTION = {
     "interaction_error": "操作未成功", "end_prompt": "打开结束确认",
     "end_cancel": "取消结束", "end_confirm": "确认结束",
     "navigation_action": "操作图谱导航", "analysis_selection": "选择分析对象",
+    "compare_open": "展示双鸟资料", "compare_suspend": "双鸟资料暂停显示",
+    "compare_resume": "返回双鸟资料", "compare_close": "关闭双鸟资料",
+    "compare_pick": "选择对比对象", "mark_change": "更改物种标记",
+    "click_position": "点击位置", "photo_preview_start": "显示照片浮签", "photo_preview": "结束照片浮签",
 }
 SOURCE = {
     "catalog_photo": "总览照片", "group_photo": "分组照片", "analysis_ring": "分析页色环",
@@ -35,6 +39,7 @@ SOURCE = {
     "hueFilter": "颜色筛选", "levelFilter": "等级筛选", "ecology": "生态筛选",
     "reset": "重置", "filter": "筛选栏", "atlas": "图谱", "analysis": "分析页",
     "home": "首页", "homeTitle": "返回首页", "locate": "定位匹配",
+    "compare_detail": "对比内单鸟详情", "comparison": "双鸟对比",
 }
 FIELDS = {
     "group": "分组", "arrangement": "组织方式", "view": "视图", "input": "操作方式",
@@ -50,6 +55,12 @@ FIELDS = {
     "segment_count": "经过环段数", "image_mode": "图像模式", "color_index": "颜色索引",
     "selected": "已选", "original_source": "原入口", "entry_source": "详情入口",
     "region": "位置", "zoom": "缩放", "visible_ms": "页面可见毫秒", "restored": "恢复访问",
+    "compare_id": "对比编号", "first_visit_id": "第一只访问编号", "second_visit_id": "第二只访问编号",
+    "first_bird_name": "第一只鸟名", "second_bird_name": "第二只鸟名", "second_bird_id": "第二只物种编号",
+    "detail_surface": "详情画面", "side": "所在侧", "entry_group_type": "入口分组方式", "entry_group": "入口分组",
+    "interface_version": "界面版本", "compare_available": "双鸟对比可用",
+    "first_source": "首鸟标记位置", "first_entry_source": "首鸟入口",
+    "first_entry_group_type": "首鸟入口分组方式", "first_entry_group": "首鸟入口分组", "second_entry_source": "第二鸟入口",
 }
 VALUES = {
     "overview": "总览", "analysis": "分析页", "catalog": "图录", "grid": "总览网格",
@@ -83,6 +94,29 @@ def sec_label(ms):
     return f"{ms // 60000:02d}:{(ms // 1000) % 60:02d}.{ms % 1000:03d}"
 
 
+def visit_record(bird, name, source, visit_id, at, data):
+    return dict(bird=bird, name=name, source=SOURCE.get(source, source), start=at, visible_ms=0,
+                visit_id=visit_id, compare_id="", side="", single_seen=False, timing_valid=True,
+                view=data.get("view", ""), arrangement=data.get("arrangement", ""),
+                group_type=data.get("entry_group_type", data.get("group_type", "")),
+                group=data.get("entry_group", data.get("group", "")))
+
+
+def object_time(visits):
+    return sum(v["visible_ms"] for v in visits if v["visible_ms"] is not None)
+
+
+def interface_versions(events):
+    versions = []
+    for event in events:
+        if event["event_type"] == "initial_state":
+            value = json.loads(event["data_json"]).get("interface_version")
+            label = value.strip() if isinstance(value, str) and value.strip() else "旧记录未注明"
+            if not versions or versions[-1] != label:
+                versions.append(label)
+    return " → ".join(versions) or "旧记录未注明"
+
+
 def analyse(session, events):
     ended = session["end_t_ms"]
     limit = ended if ended is not None else (events[-1]["t_ms"] if events else 0)
@@ -100,27 +134,54 @@ def analyse(session, events):
         notes.append("未收到操作记录")
     rows, visits = [], []
     active = None
+    pair = {}
+    pair_id = None
+    pair_visible = False
+    seen_visit_ids = set()
+    seen_pair_ids = set()
     page_open = False
     foreground = False
     confirming_exit = False
-    visible_ms = last = 0
+    visible_ms = detail_union_ms = last = 0
 
     def accumulate(now):
-        nonlocal visible_ms, last
+        nonlocal visible_ms, detail_union_ms, last
         if foreground:
-            visible_ms += now - last
-            if active is not None and not confirming_exit:
-                active["visible_ms"] += now - last
+            duration = now - last
+            visible_ms += duration
+            if not confirming_exit:
+                visible = pair.values() if pair_visible else ()
+                if active is not None:
+                    visible = (active,)
+                if visible:
+                    detail_union_ms += duration
+                    for visit in visible:
+                        visit["visible_ms"] += duration
         last = now
 
     def close(at, reason, observed=True, resumable=False):
         nonlocal active
         if active is not None:
-            active.update(end=at, reason=reason, resumable=resumable)
+            # A comparison and its single-bird drill-down share one logical visit.
             if not observed:
-                active["visible_ms"] = None
-            visits.append(active)
+                active["timing_valid"] = False
+            if not active["compare_id"]:
+                active.update(end=at, reason=reason, resumable=resumable)
+                if not observed:
+                    active["visible_ms"] = None
+                visits.append(active)
             active = None
+
+    def close_pair(at, reason, observed=True):
+        nonlocal pair_id, pair_visible
+        for visit in pair.values():
+            visit.update(end=at, reason=reason, resumable=False)
+            if not observed or not visit["timing_valid"]:
+                visit["visible_ms"] = None
+            visits.append(visit)
+        pair.clear()
+        pair_id = None
+        pair_visible = False
 
     previous_seq = None
     end_signal = False
@@ -140,6 +201,7 @@ def analyse(session, events):
             # No evidence that the previous document or dialog stayed visible
             # between these events. Re-establish visibility at the next enter.
             close(None, "访问中断，未确认结束", observed=False)
+            close_pair(None, "对比访问中断，未确认结束", observed=False)
             last = t
             foreground = False
         else:
@@ -170,11 +232,87 @@ def analyse(session, events):
                 # does not prove that the timed session ended in that document.
                 end_signal = t == ended and data.get("reason") in (None, "", session["reason"])
                 close(t, "离开页面", resumable=True)
+                close_pair(t, "离开页面")
         elif kind == "visibility_visible":
             foreground = page_open
+        elif kind == "compare_open":
+            cid = data.get("compare_id")
+            birds = [data.get(side + "_bird_id") for side in ("first", "second")]
+            ids = [data.get(side + "_visit_id") for side in ("first", "second")]
+            if (not isinstance(cid, str) or not cid or any(not isinstance(key, str) or not key for key in ids)
+                    or ids[0] == ids[1] or any(b is None for b in birds) or str(birds[0]) == str(birds[1])):
+                notes.append("对比展示缺少有效的两个物种或访问编号")
+                continue
+            if cid == pair_id and all(k in pair and str(pair[k]["bird"]) == str(b) for k, b in zip(ids, birds)):
+                continue
+            if cid in seen_pair_ids or any(k in seen_visit_ids for k in ids):
+                notes.append("不连续的对比访问重复使用编号")
+                continue
+            if active is not None or pair_id is not None:
+                notes.append("新对比前缺少关闭记录")
+                close(None, "访问切换前未确认结束", observed=False)
+                close_pair(None, "对比切换前未确认结束", observed=False)
+            pair_id, pair_visible = cid, True
+            seen_pair_ids.add(cid)
+            seen_visit_ids.update(ids)
+            for side, obj, key in zip(("first", "second"), birds, ids):
+                opened = visit_record(obj, data.get(side + "_bird_name", ""),
+                                      source or "comparison", key, t, data)
+                opened.update(compare_id=cid, side=side)
+                if side + "_entry_source" in data:
+                    origin = data[side + "_entry_source"]
+                    opened["source"] = SOURCE.get(origin, origin)
+                if side == "first" and "first_entry_group" in data:
+                    opened["group"] = data["first_entry_group"]
+                    opened["group_type"] = data.get("first_entry_group_type", "")
+                pair[key] = opened
+        elif kind in ("compare_suspend", "compare_resume", "compare_close"):
+            if not pair_id or data.get("compare_id") != pair_id:
+                notes.append("对比事件与打开的对比编号不一致")
+                for visit in pair.values():
+                    visit["timing_valid"] = False
+                continue
+            if any(data.get(v["side"] + "_visit_id", key) != key or
+                   str(data.get(v["side"] + "_bird_id", v["bird"])) != str(v["bird"]) for key, v in pair.items()):
+                notes.append("对比中的物种或访问编号发生变化")
+                for visit in pair.values():
+                    visit["timing_valid"] = False
+            if kind == "compare_close":
+                if active is not None:
+                    notes.append("结束对比前缺少单鸟关闭记录")
+                    close(None, "单鸟关闭未确认", observed=False)
+                    close_pair(None, "对比关闭顺序异常", observed=False)
+                else:
+                    close_pair(t, explain(data.get("reason") or "关闭双鸟资料"))
+            elif kind == "compare_resume":
+                if active is not None or pair_visible:
+                    notes.append("恢复对比时的详情状态不一致")
+                    for visit in pair.values():
+                        visit["timing_valid"] = False
+                pair_visible = True
+            else:
+                if not pair_visible:
+                    notes.append("对比重复暂停")
+                    for visit in pair.values():
+                        visit["timing_valid"] = False
+                pair_visible = False
         elif kind == "detail_open":
             if bird is None:
                 notes.append("详情打开缺少物种编号")
+                continue
+            if pair_id:
+                item = pair.get(data.get("visit_id"))
+                if (pair_visible or active is not None or not item or data.get("compare_id") != pair_id or
+                        str(item["bird"]) != str(bird)):
+                    notes.append("对比内单鸟详情与暂停的物种访问不一致")
+                    for visit in pair.values():
+                        visit["timing_valid"] = False
+                    continue
+                active = item
+                active["single_seen"] = True
+                continue
+            if data.get("compare_id") or source == "compare_detail":
+                notes.append("对比内单鸟打开缺少对应的双鸟资料")
                 continue
             if active is not None:
                 if active["visit_id"] and active["visit_id"] == data.get("visit_id"):
@@ -191,8 +329,13 @@ def analyse(session, events):
                     visits[-1]["visit_id"] == data["visit_id"] and str(visits[-1]["bird"]) == str(bird)):
                 active = visits.pop()
                 continue
-            active = dict(bird=bird, name=bird_name, source=SOURCE.get(source, source),
-                          start=t, visible_ms=0, visit_id=data.get("visit_id"))
+            if data.get("visit_id"):
+                if data["visit_id"] in seen_visit_ids:
+                    notes.append("不连续的物种访问重复使用编号")
+                    continue
+                seen_visit_ids.add(data["visit_id"])
+            active = visit_record(bird, bird_name, source, data.get("visit_id"), t, data)
+            active["single_seen"] = True
         elif kind == "detail_close":
             if active is None:
                 notes.append("详情关闭缺少对应的打开记录")
@@ -215,14 +358,19 @@ def analyse(session, events):
             close(None, "最后一次访问未确认结束", observed=False)
         else:
             close(limit, "浏览结束")
+    if pair_id is not None:
+        if not end_signal or notes:
+            close_pair(None, "最后一次对比未确认结束", observed=False)
+        else:
+            close_pair(limit, "浏览结束")
     use_metrics = session["status"] == "ended" and not notes
     distinct = len({v["bird"] for v in visits})
-    total = sum(v["visible_ms"] for v in visits if v["visible_ms"] is not None)
+    total = object_time(visits)
     summary = (status, explain(session["reason"]), seconds(ended),
                seconds(visible_ms) if use_metrics else "", distinct if use_metrics else "",
-               len(visits) if use_metrics else "", seconds(total) if use_metrics else "",
+               len(visits) if use_metrics else "", seconds(detail_union_ms) if use_metrics else "",
                round(total / len(visits) / 1000, 3) if use_metrics and visits else "",
-               round(total / visible_ms, 6) if use_metrics and visible_ms else "",
+               round(detail_union_ms / visible_ms, 6) if use_metrics and visible_ms else "",
                len(events), "；".join(dict.fromkeys(notes)) or ("完整" if use_metrics else status))
     return rows, visits, summary
 
@@ -266,16 +414,24 @@ def export(directory, output, with_identities=False):
             for n, v in enumerate(visits, 1):
                 repeats[v["bird"]] += 1
                 detail_rows.append([*key,n,v["bird"],v["name"],v["source"],repeats[v["bird"]],
-                                    seconds(v["start"]),seconds(v["end"]),seconds(v["visible_ms"]),v["reason"],summary[-1]])
-            summaries.append([*key,*summary])
+                                    seconds(v["start"]),seconds(v["end"]),seconds(v["visible_ms"]),v["reason"],summary[-1],
+                                    v["visit_id"],v["compare_id"],{"first":"第一只", "second":"第二只"}.get(v["side"],""),
+                                    "双鸟对比" if v["compare_id"] else "单鸟详情",
+                                    "是" if v["single_seen"] else "否",explain(v["view"]),explain(v["arrangement"]),
+                                    explain(v["group_type"]),explain(v["group"])])
+            union_per_visit = round(summary[6] / len(visits), 3) if summary[6] != "" and visits else ""
+            summaries.append([*key,*summary,seconds(object_time(visits)) if summary[3] != "" else "",
+                              union_per_visit, "2.0（可见并集／逐物种访问）",interface_versions(events)])
     output.mkdir(parents=True, exist_ok=False)
     write_csv(output/"01-参与者指标汇总.csv", [*base,"场次状态","结束原因","实际经过秒","自主浏览前台可见秒",
         "独立物种详情访问数","详情访问次数","详情累计可见秒","平均单次详情可见秒","详情时间占比（0至1）",
-        "操作记录数","数据核查"], summaries)
+        "操作记录数","数据核查","各物种访问可见秒数之和","补充：详情可见并集秒÷详情访问次数","计时口径版本","界面版本"], summaries)
     write_csv(output/"02-操作时间线.csv", [*base,"序号","相对时间（分:秒.毫秒）","动作","物种编号","鸟名",
         "入口","操作说明","事件代码","原始事件内容"], history)
     write_csv(output/"03-物种详情访问.csv", [*base,"本场第几次详情","物种编号","鸟名","入口","本物种第几次访问",
-        "打开时刻秒","结束时刻秒","已记录前台可见秒","结束方式","场次数据核查"], detail_rows)
+        "打开时刻秒","结束时刻秒","已记录前台可见秒","结束方式","场次数据核查",
+        "访问编号","对比编号","对比侧","首次展示方式","本次是否显示过单鸟详情","入口视图",
+        "入口组织方式","入口分组方式","入口分组"], detail_rows)
     if with_identities:
         with closing(reader(directory/"identities.sqlite3")) as conn:
             people = conn.execute("SELECT participant_id,name,student_number FROM identities ORDER BY registered_at_ms")

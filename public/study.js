@@ -224,16 +224,18 @@
       if (phase === 'ending') waitingForReceipt(true);
     } finally { sending = false; }
   }
-  function leave(reason) {
+  function surface() { return window.AtlasStudyInteraction?.surfaceContext?.() || {}; }
+  function leave(reason, fields=surface()) {
     if (pageLeft) return;
-    record('page_leave', {reason}); pageLeft = true;
+    record('page_leave', {...fields,reason}); pageLeft = true;
   }
   function stop(reason, givenTime) {
     if (stopping || phase === 'ended' || phase === 'ending' || !owns()) return;
     stopping = true;
     stopTime = Math.min(session.limit_ms, Math.max(0, givenTime ?? elapsed()));
+    const finalSurface=surface();
     document.dispatchEvent(new CustomEvent('atlas-study-stop', {detail:{reason, t_ms:stopTime}}));
-    if (active()) leave(reason);
+    if (active()) leave(reason,finalSurface);
     state.ending = {reason, t_ms:stopTime};
     saveState();
     phase = 'ending'; nextSend = 0;
@@ -242,18 +244,18 @@
   }
   function cancelExit() {
     if (phase !== 'confirm') return;
-    record('end_cancel');
+    record('end_cancel',surface());
     phase='active'; gate.close();
     document.dispatchEvent(new Event('atlas-study-end-cancel'));
   }
   function confirmExit() {
     if (!active()) return;
     if (elapsed() >= session.limit_ms) { stop('time_limit', session.limit_ms); return; }
-    record('end_prompt');
+    record('end_prompt',surface());
     document.dispatchEvent(new Event('atlas-study-end-prompt'));
     phase = 'confirm';
     dialog('结束本次浏览？', '选择“确认结束”将提交本次浏览记录。', [
-      ['继续浏览', cancelExit, false], ['确认结束', () => { record('end_confirm'); stop('participant'); }, true]
+      ['继续浏览', cancelExit, false], ['确认结束', () => { record('end_confirm',surface()); stop('participant'); }, true]
     ]);
   }
   function installExit() {
@@ -262,11 +264,13 @@
     const exit = document.createElement('button');
     exit.type = 'button'; exit.textContent = '结束浏览'; exit.onclick=confirmExit;
     controls.append(exit);
-    const detail=document.getElementById('detailDialog');
-    // Only descendants of the open native dialog can receive pointer and keyboard input.
-    const place = () => (detail?.open ? detail : document.body).append(controls);
+    // Single-bird details can be opened over an existing comparison dialog.
+    const place = () => {
+      const layer=document.querySelector('#detailDialog[open]') || document.querySelector('#birdCompareDialog[open]') || document.body;
+      if (controls.parentNode!==layer) layer.append(controls);
+    };
     place();
-    if (detail) new MutationObserver(place).observe(detail,{attributes:true,attributeFilter:['open']});
+    new MutationObserver(place).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open']});
   }
   function enter() {
     if (!owns()) { exclusiveScreen(); return; }
@@ -376,7 +380,7 @@
   document.addEventListener('visibilitychange', () => {
     if (!active() || !owns()) return;
     if (elapsed()>=session.limit_ms) { stop('time_limit',session.limit_ms); return; }
-    record(document.hidden ? 'visibility_hidden' : 'visibility_visible');
+    record(document.hidden ? 'visibility_hidden' : 'visibility_visible',surface());
     if (!document.hidden) { tick(); void checkStatus(); }
     void send();
   });
@@ -393,7 +397,7 @@
     if (!session || !owns()) return;
     if (active()) {
       if (elapsed()>=session.limit_ms) stop('time_limit',session.limit_ms);
-      else { window.AtlasStudyInteraction?.flush?.('page_leave'); leave('navigation'); }
+      else { const previous=surface(); window.AtlasStudyInteraction?.flush?.('page_leave'); leave('navigation',previous); }
     }
     const batch=pending().slice(0,32);
     if (batch.length && navigator.sendBeacon) {

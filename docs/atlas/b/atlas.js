@@ -269,11 +269,12 @@
     detail.scrollTop = 0;
   }
   function openBird(bird, source = "group_photo", selectionOrigin = "", entryGroup = null) {
-    if (!allowed.has(bird.id)) {
+    if (source !== "compare_detail" && !allowed.has(bird.id)) {
       window.AtlasStudyInteraction?.failure("filtered_bird", bird.id, source);
       return;
     }
     clearTip("detail_open");
+    if (source !== "compare_detail" && window.AtlasBirdCompare.intercept(bird, source, entryGroup)) return;
     if (pinned) {
       if (pinned.id === bird.id) {
         $("comparisonPromptHint").textContent=t("selectDifferent");
@@ -294,6 +295,7 @@
     detail.dataset.selectionOrigin = selectionOrigin;
     detail.dataset.entryGroupType = entryGroup?.type || "";
     detail.dataset.entryGroup = entryGroup?.key || "";
+    window.AtlasBirdCompare.showDetail(bird, source);
     window.AtlasStudyInteraction?.detailOpened(bird.id, source, selectionOrigin);
   }
   $("closeDetail").onclick = () => detail.close();
@@ -308,6 +310,7 @@
     if (mounted) window.Specimen.show(null);
     current = null;
     clearTip();
+    if (window.AtlasBirdCompare.afterDetailClose()) return;
     if (!pinned && allowed.has(origin)) {const target=window.AtlasExplorer.isCustom()?document.querySelector('.exBird[data-id="'+origin+'"]'):tiles.get(origin);focusWithOrigin(target, "detail_return");}
   });
   for (const dialog of [detail,picker]) dialog.addEventListener("click", e => {
@@ -1022,5 +1025,6 @@
   });
   window.AtlasEcology.init($("ecologyFilters"),()=>{apply();layout();});
   grid.dataset.display="photos";
+  window.AtlasBirdCompare.connect(openBird);
   families();translatePage();
 })();

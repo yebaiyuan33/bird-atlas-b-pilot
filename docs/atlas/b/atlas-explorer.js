@@ -181,6 +181,7 @@
     nav.hidden=!!state.selecting;
 
     if(view==='overview')overview();else if(!custom.hidden)renderCustom();
+    window.AtlasBirdCompare?.sync();
     window.AtlasStudyInteraction?.navigationChanged();
   }
   function matrix(title,rows,groups,getCell,note){
